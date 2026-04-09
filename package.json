@@ -1,0 +1,92 @@
+{
+  "name": "unified-sync",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Unified rclone/rsync GUI with real-time progress",
+  "main": "dist/electron/main.js",
+  "scripts": {
+    "start": "electron . --no-sandbox",
+    "dev": "concurrently \"npm run dev:vite\" \"npm run dev:electron\"",
+    "dev:vite": "vite --port 51187",
+    "dev:electron": "wait-on http://localhost:51187 && NODE_ENV=development VITE_DEV_SERVER_URL=http://localhost:51187 electron . --no-sandbox",
+    "build": "npm run build:vite && npm run build:electron",
+    "build:vite": "vite build",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "package": "npm run build && electron-builder",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/command-exists": "^1.2.3",
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@typescript-eslint/eslint-plugin": "^8.58.1",
+    "@typescript-eslint/parser": "^8.58.1",
+    "@vitejs/plugin-react": "^4.0.0",
+    "concurrently": "^8.2.0",
+    "electron": "^25.0.0",
+    "electron-builder": "^24.0.0",
+    "eslint-formatter-compact": "^9.0.1",
+    "typescript": "^5.0.0",
+    "vite": "^4.4.0",
+    "vite-plugin-electron": "^0.14.0",
+    "wait-on": "^7.0.0"
+  },
+  "dependencies": {
+    "autoprefixer": "^10.4.0",
+    "command-exists": "^1.2.9",
+    "lucide-react": "^0.263.1",
+    "postcss": "^8.4.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tailwindcss": "^3.3.0"
+  },
+  "keywords": [
+    "electron",
+    "react",
+    "typescript",
+    "rclone",
+    "rsync",
+    "sync",
+    "utility"
+  ],
+  "author": "J. Michaels",
+  "license": "MIT",
+  "homepage": "https://github.com/sanchez314c/unified-sync#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sanchez314c/unified-sync.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sanchez314c/unified-sync/issues"
+  },
+  "build": {
+    "appId": "com.unifiedsync.app",
+    "productName": "UnifiedSync",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*"
+    ],
+    "linux": {
+      "target": [
+        "deb",
+        "AppImage"
+      ],
+      "category": "Utility",
+      "icon": "resources/icons/icon.png",
+      "maintainer": "Jason",
+      "executableArgs": [
+        "--no-sandbox"
+      ]
+    },
+    "deb": {
+      "depends": [
+        "rsync",
+        "rclone"
+      ]
+    }
+  }
+}
