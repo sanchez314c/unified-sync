@@ -1,0 +1,250 @@
+# UnifiedSync - Git Attributes Configuration
+# Controls how Git handles files across different platforms
+
+# ===========================================
+# Default Behavior
+# ===========================================
+# Set default line ending handling
+* text=auto
+
+# ===========================================
+# Text Files - Normalize to LF on commit
+# ===========================================
+*.md text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+*.cfg text eol=lf
+*.conf text eol=lf
+
+# ===========================================
+# Source Code Files
+# ===========================================
+# JavaScript/TypeScript
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+
+# Styles
+*.css text eol=lf
+*.scss text eol=lf
+*.sass text eol=lf
+*.less text eol=lf
+
+# HTML/XML
+*.html text eol=lf
+*.htm text eol=lf
+*.xml text eol=lf
+*.svg text eol=lf
+
+# Config Files
+*.eslintrc text eol=lf
+*.prettierrc text eol=lf
+.editorconfig text eol=lf
+gitignore text eol=lf
+gitattributes text eol=lf
+babel.config.* text eol=lf
+tsconfig.json text eol=lf
+tsconfig.*.json text eol=lf
+vite.config.* text eol=lf
+tailwind.config.* text eol=lf
+postcss.config.* text eol=lf
+
+# Package files
+package.json text eol=lf
+package-lock.json text eol=lf
+yarn.lock text eol=lf
+pnpm-lock.yaml text eol=lf
+
+# Documentation
+README.md text eol=lf
+CHANGELOG.md text eol=lf
+LICENSE text eol=lf
+LICENSE.md text eol=lf
+CONTRIBUTING.md text eol=lf
+CODE_OF_CONDUCT.md text eol=lf
+
+# Traditional source files
+*.c text eol=lf
+*.h text eol=lf
+*.java text eol=lf
+*.py text eol=lf
+*.rs text eol=lf
+*.go text eol=lf
+*.swift text eol=lf
+
+# ===========================================
+# Shell/Script Files
+# ===========================================
+*.sh text eol=lf
+*.bash text eol=lf
+*.zsh text eol=lf
+*.fish text eol=lf
+*.rb text eol=lf
+*.php text eol=lf
+*.pl text eol=lf
+*.r text eol=lf
+
+# Makefiles
+Makefile text eol=lf
+makefile text eol=lf
+*.mk text eol=lf
+
+# ===========================================
+# Binary Files - No text processing
+# ===========================================
+# Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.icns binary
+*.webp binary
+*.bmp binary
+*.tiff binary
+*.svgz binary
+
+# Fonts
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.eot binary
+
+# Audio/Video
+*.mp3 binary
+*.mp4 binary
+*.wav binary
+*.ogg binary
+*.webm binary
+*.mov binary
+*.avi binary
+*.mkv binary
+
+# Archives
+*.zip binary
+*.tar binary
+*.tar.gz binary
+*.tgz binary
+*.rar binary
+*.7z binary
+*.dmg binary
+*.pkg binary
+*.deb binary
+*.rpm binary
+*.msi binary
+*.exe binary
+
+# Documents
+*.pdf binary
+*.doc binary
+*.docx binary
+*.xls binary
+*.xlsx binary
+*.ppt binary
+*.pptx binary
+
+# Binary executables and libraries
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.bin binary
+
+# Database files
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
+
+# ===========================================
+# Platform-Specific Files
+# ===========================================
+# Windows batch files
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Windows PowerShell scripts
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
+*.psd1 text eol=crlf
+
+# Windows Registry files
+*.reg text eol=crlf
+
+# Unix/Linux specific scripts should stay LF
+*.sh text eol=lf
+*.bash text eol=lf
+*.zsh text eol=lf
+*.py text eol=lf
+*.pl text eol=lf
+*.rb text eol=lf
+
+# macOS specific
+*.command text eol=lf
+
+# ===========================================
+# Git LFS (Large File Storage)
+# ===========================================
+# Uncomment and add files that should use Git LFS
+# *.psd filter=lfs diff=lfs merge=lfs -text
+# *.ai filter=lfs diff=lfs merge=lfs -text
+# *.mp4 filter=lfs diff=lfs merge=lfs -text
+# *.zip filter=lfs diff=lfs merge=lfs -text
+
+# ===========================================
+# Language Detection and Syntax
+# ===========================================
+# Use linguist to detect languages
+*.js linguist-language=JavaScript
+*.jsx linguist-language=JavaScript
+*.ts linguist-language=TypeScript
+*.tsx linguist-language=TypeScript
+*.json linguist-language=JSON
+*.md linguist-language=Markdown
+*.yml linguist-language=YAML
+*.yaml linguist-language=YAML
+*.sh linguist-language=Shell
+*.py linguist-language=Python
+
+# ===========================================
+# Diff and Merge Tools
+# ===========================================
+# Use better diff/merge tools for specific file types
+*.json diff=json
+*.xml diff=xml
+*.html diff=html
+*.css diff=css
+*.js diff=javascript
+*.ts diff=typescript
+
+# ===========================================
+# Export Settings
+# ===========================================
+# GitHub linguist detection
+# Specify files that should be ignored in language statistics
+assets/ linguist-vendored
+dist/ linguist-generated
+build/ linguist-generated
+coverage/ linguist-generated
+archive/ linguist-vendored
+
+# ===========================================
+# Whitespace Handling
+# ===========================================
+# Trim trailing whitespace in specific files
+*.md trailing-space=space-in-indentation,trailing-space
+*.js trailing-space=space-in-indentation,trailing-space
+*.ts trailing-space=space-in-indentation,trailing-space
+*.jsx trailing-space=space-in-indentation,trailing-space
+*.tsx trailing-space=space-in-indentation,trailing-space
+*.css trailing-space=space-in-indentation,trailing-space
+*.scss trailing-space=space-in-indentation,trailing-space
+*.html trailing-space=space-in-indentation,trailing-space
+*.json trailing-space=space-in-indentation,trailing-space

@@ -1,0 +1,407 @@
+# UnifiedSync - Editor Configuration
+# Ensures consistent coding styles across different editors and IDEs
+
+root = true
+
+# ===========================================
+# Global Settings
+# ===========================================
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# Web Technologies
+# ===========================================
+[*.{js,jsx,ts,tsx,mjs,cjs}]
+indent_style = space
+indent_size = 2
+max_line_length = 100
+
+[*.{html,htm}]
+indent_style = space
+indent_size = 2
+
+[*.{css,scss,sass,less}]
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# Configuration Files
+# ===========================================
+[*.{json,jsonc}]
+indent_style = space
+indent_size = 2
+
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false
+
+[*.{toml,tomlini}]
+indent_style = space
+indent_size = 2
+
+[*.{ini,cfg,conf}]
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# Documentation and Text
+# ===========================================
+[*.md]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false
+max_line_length = 80
+
+[*.txt]
+indent_style = space
+indent_size = 2
+
+[*.rst]
+indent_style = space
+indent_size = 3
+
+# ===========================================
+# Scripting Languages
+# ===========================================
+[*.py]
+indent_style = space
+indent_size = 4
+max_line_length = 88
+
+[*.rb]
+indent_style = space
+indent_size = 2
+
+[*.php]
+indent_style = space
+indent_size = 4
+
+[*.pl]
+indent_style = space
+indent_size = 4
+
+[*.r]
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# Compiled Languages
+# ===========================================
+[*.{c,h}]
+indent_style = space
+indent_size = 4
+
+[*.{cpp,hpp,cxx,hxx}]
+indent_style = space
+indent_size = 4
+
+[*.{java,kt,kts}]
+indent_style = space
+indent_size = 4
+
+[*.{go,mod,sum}]
+indent_style = tab
+indent_size = 4
+
+[*.{rs,ron}]
+indent_style = space
+indent_size = 4
+
+[*.{swift,m,h}]
+indent_style = space
+indent_size = 4
+
+[*.cs]
+indent_style = space
+indent_size = 4
+
+[*.{vb,vbproj}]
+indent_style = space
+indent_size = 4
+
+# ===========================================
+# Shell and Configuration Scripts
+# ===========================================
+[*.{sh,bash,zsh,fish}]
+indent_style = space
+indent_size = 2
+
+[*.{ps1,psm1,psd1}]
+indent_style = space
+indent_size = 4
+
+[*.{bat,cmd}]
+indent_style = space
+indent_size = 2
+
+[*.{reg,inf}]
+indent_style = space
+indent_size = 4
+
+# ===========================================
+# Build and Project Files
+# ===========================================
+[Makefile]
+indent_style = tab
+indent_size = 4
+
+[makefile]
+indent_style = space
+indent_size = 4
+
+[*.mk]
+indent_style = space
+indent_size = 4
+
+[*.{nmake,nmake2}]
+indent_style = space
+indent_size = 4
+
+# ===========================================
+# XML-based Files
+# ===========================================
+[*.{xml,xhtml,xslt,xsd}]
+indent_style = space
+indent_size = 2
+
+[*.{svg,svgz}]
+indent_style = space
+indent_size = 2
+
+[*.{xul,rdf}]
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# Package and Configuration Files
+# ===========================================
+[package.json]
+indent_style = space
+indent_size = 2
+
+[package-lock.json]
+indent_style = space
+indent_size = 2
+
+[yarn.lock]
+indent_style = space
+indent_size = 2
+
+[pnpm-lock.yaml]
+indent_style = space
+indent_size = 2
+
+[tsconfig.json]
+indent_style = space
+indent_size = 2
+
+[tsconfig.*.json]
+indent_style = space
+indent_size = 2
+
+[jest.config.{js,ts,json}]
+indent_style = space
+indent_size = 2
+
+[eslint.config.{js,cjs,mjs}]
+indent_style = space
+indent_size = 2
+
+[.eslintrc.{js,json,yaml,yml}]
+indent_style = space
+indent_size = 2
+
+[prettier.config.{js,cjs,mjs,json}]
+indent_style = space
+indent_size = 2
+
+[.prettierrc.{json,yml,yaml,json5}]
+indent_style = space
+indent_size = 2
+
+[vite.config.{js,ts,mts,cts}]
+indent_style = space
+indent_size = 2
+
+[tailwind.config.{js,ts,mjs}]
+indent_style = space
+indent_size = 2
+
+[postcss.config.{js,mjs,cjs}]
+indent_style = space
+indent_size = 2
+
+[babel.config.{js,cjs,mjson}]
+indent_style = space
+indent_size = 2
+
+[webpack.config.{js,mjs,cjs,ts}]
+indent_style = space
+indent_size = 2
+
+[rollup.config.{js,mjs,ts}]
+indent_style = space
+indent_size = 2
+
+[*.d.ts]
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# Style and Formatting Files
+# ===========================================
+[.stylelintrc.{js,json,yaml,yml}]
+indent_style = space
+indent_size = 2
+
+[stylelint.config.{js,cjs,mjs}]
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# Docker and Container Files
+# ===========================================
+[Dockerfile*]
+indent_style = space
+indent_size = 2
+
+[*.dockerfile]
+indent_style = space
+indent_size = 2
+
+[docker-compose.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[docker-compose.override.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# CI/CD and Automation
+# ===========================================
+[.github/workflows/*.yml]
+indent_style = space
+indent_size = 2
+
+[.github/workflows/*.yaml]
+indent_style = space
+indent_size = 2
+
+[*.yml]
+indent_style = space
+indent_size = 2
+
+[*.yaml]
+indent_style = space
+indent_size = 2
+
+[Jenkinsfile]
+indent_style = space
+indent_size = 4
+
+[azure-pipelines.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[.gitlab-ci.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# Documentation Generators
+# ===========================================
+[*.adoc]
+indent_style = space
+indent_size = 2
+
+[*.asciidoc]
+indent_style = space
+indent_size = 2
+
+[*.tex]
+indent_style = space
+indent_size = 2
+
+[*.bib]
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# Database Files
+# ===========================================
+[*.{sql,ddl,dml}]
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# Other Common Files
+# ===========================================
+[.editorconfig]
+indent_style = space
+indent_size = 2
+
+[.gitignore]
+indent_style = space
+indent_size = 2
+
+[.gitattributes]
+indent_style = space
+indent_size = 2
+
+[.env*]
+indent_style = space
+indent_size = 2
+
+[*.env]
+indent_style = space
+indent_size = 2
+
+[*.{lock,log}]
+indent_style = space
+indent_size = 2
+
+# ===========================================
+# Platform-Specific Files
+# ===========================================
+[*.command]
+indent_style = space
+indent_size = 2
+
+[*.reg]
+indent_style = space
+indent_size = 4
+
+# ===========================================
+# Special Cases and Overrides
+# ===========================================
+# Files where trailing whitespace is significant
+[*.{md,txt,rst,asciidoc,adoc}]
+trim_trailing_whitespace = false
+
+# Files where line endings should be preserved
+[*.{bat,cmd,ps1,psm1,psd1}]
+end_of_line = crlf
+
+# Maximum line lengths by language
+[*.{py}]
+max_line_length = 88
+
+[*.{js,jsx,ts,tsx}]
+max_line_length = 100
+
+[*.{java,c,cpp,h,hpp}]
+max_line_length = 120
+
+[*.{go,rs}]
+max_line_length = 100
+
+[*.{rb,php}]
+max_line_length = 120
