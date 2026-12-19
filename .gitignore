@@ -279,3 +279,6 @@ legacy/
 # ==========================
 dist_electron/
 *.tmp
+!.env.example
+.venv/
+venv/
