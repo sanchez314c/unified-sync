@@ -35,16 +35,35 @@ export async function runPreflightChecks(
   return checks;
 }
 
+// Explicit allowlist of tools this app is permitted to invoke.
+// Enforced here in addition to the IPC handler so this module stays safe
+// even if called from a non-IPC code path in the future.
+const ALLOWED_TOOLS: ReadonlySet<string> = new Set(["rclone", "rsync"]);
+
 /**
- * Check if the sync tool is installed
- * Uses execFile() to avoid shell injection -- tool is from a SyncTool union type
- * so it can only be 'rclone' or 'rsync'.
+ * Check if the sync tool is installed.
+ * Uses execFile() to avoid shell injection. Tool is validated against an explicit
+ * allowlist — TypeScript union types are not enforced at the IPC boundary, so a
+ * runtime guard is required to prevent arbitrary binary execution.
  */
 async function checkToolInstalled(tool: SyncTool): Promise<PreflightCheck> {
+  // Allowlist check: reject anything not in the known-safe set
+  if (!ALLOWED_TOOLS.has(tool)) {
+    return {
+      name: "Tool check",
+      status: "failed",
+      message: `Unknown tool: ${tool}`,
+      severity: "critical",
+    };
+  }
+
   try {
     const { stdout } = await execFileAsync("which", [tool]);
     if (stdout.trim()) {
-      const { stdout: versionOut } = await execFileAsync(tool, ["--version"]);
+      // Use the known-safe tool name directly, not the user-provided string,
+      // to ensure no path traversal or injection via tool variable.
+      const safeTool = tool === "rclone" ? "rclone" : "rsync";
+      const { stdout: versionOut } = await execFileAsync(safeTool, ["--version"]);
       // Take only the first line of version output
       const firstLine = versionOut.split("\n")[0].trim();
       return {

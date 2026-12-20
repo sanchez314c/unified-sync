@@ -1,6 +1,17 @@
 import { SyncOptions } from "../types";
 
 /**
+ * Sanitize a free-text option value: strip null bytes, newlines, and control
+ * characters that could corrupt a spawn argument even without shell expansion.
+ * This is a defense-in-depth measure — spawn() array args already prevent shell
+ * injection, but null bytes can cause truncation in some OS argument parsers.
+ */
+function sanitizeValue(value: string): string {
+  // eslint-disable-next-line no-control-regex
+  return value.replace(/[\x00-\x1f\x7f]/g, "");
+}
+
+/**
  * Build the command array for rclone or rsync based on options
  */
 export function buildCommand(source: string, destination: string, options: SyncOptions): string[] {
@@ -34,32 +45,34 @@ function buildRcloneCommand(source: string, dest: string, options: SyncOptions):
     cmd.push("--checkers", String(options.checkers));
   }
   if (options.bufferSize) {
-    cmd.push("--buffer-size", options.bufferSize);
+    cmd.push("--buffer-size", sanitizeValue(options.bufferSize));
   }
   if (options.timeout) {
-    cmd.push("--timeout", options.timeout);
+    cmd.push("--timeout", sanitizeValue(options.timeout));
   }
 
   // Filter flags
   if (options.exclude && options.exclude.length > 0) {
     options.exclude.forEach((pattern) => {
-      if (pattern.trim()) {
-        cmd.push("--exclude", pattern.trim());
+      const safe = sanitizeValue(pattern.trim());
+      if (safe) {
+        cmd.push("--exclude", safe);
       }
     });
   }
   if (options.include && options.include.length > 0) {
     options.include.forEach((pattern) => {
-      if (pattern.trim()) {
-        cmd.push("--include", pattern.trim());
+      const safe = sanitizeValue(pattern.trim());
+      if (safe) {
+        cmd.push("--include", safe);
       }
     });
   }
   if (options.maxSize) {
-    cmd.push("--max-size", options.maxSize);
+    cmd.push("--max-size", sanitizeValue(options.maxSize));
   }
   if (options.minSize) {
-    cmd.push("--min-size", options.minSize);
+    cmd.push("--min-size", sanitizeValue(options.minSize));
   }
 
   // Source and destination (always last)
@@ -92,31 +105,33 @@ function buildRsyncCommand(source: string, dest: string, options: SyncOptions): 
     cmd.push(`--compress-level=${options.compressLevel}`);
   }
   if (options.bwlimit) {
-    cmd.push(`--bwlimit=${options.bwlimit}`);
+    cmd.push(`--bwlimit=${sanitizeValue(options.bwlimit)}`);
   }
 
   // Filter flags -- includes must come before excludes for rsync rule ordering
   if (options.include && options.include.length > 0) {
     options.include.forEach((pattern) => {
-      if (pattern.trim()) {
-        cmd.push(`--include=${pattern.trim()}`);
+      const safe = sanitizeValue(pattern.trim());
+      if (safe) {
+        cmd.push(`--include=${safe}`);
       }
     });
   }
   if (options.exclude && options.exclude.length > 0) {
     options.exclude.forEach((pattern) => {
-      if (pattern.trim()) {
-        cmd.push(`--exclude=${pattern.trim()}`);
+      const safe = sanitizeValue(pattern.trim());
+      if (safe) {
+        cmd.push(`--exclude=${safe}`);
       }
     });
   }
 
   // Size filter flags
   if (options.maxSize) {
-    cmd.push(`--max-size=${options.maxSize}`);
+    cmd.push(`--max-size=${sanitizeValue(options.maxSize)}`);
   }
   if (options.minSize) {
-    cmd.push(`--min-size=${options.minSize}`);
+    cmd.push(`--min-size=${sanitizeValue(options.minSize)}`);
   }
 
   // Ensure trailing slash for source directories (rsync convention)
@@ -129,15 +144,4 @@ function buildRsyncCommand(source: string, dest: string, options: SyncOptions): 
   cmd.push(srcPath, dest);
 
   return cmd;
-}
-
-/**
- * Get a human-readable representation of the command
- */
-export function getCommandString(
-  source: string,
-  destination: string,
-  options: SyncOptions,
-): string {
-  return buildCommand(source, destination, options).join(" ");
 }

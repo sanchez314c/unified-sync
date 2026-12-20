@@ -1,412 +1,165 @@
-# REPO AUDIT REPORT — unified-sync
+# AUDIT REPORT — unified-sync (Forensic Pass)
 
-**Date**: 2026-04-11T00:05:00Z
-**Target**: /home/user/RAID/Development/Projects/portfolio/00-QUEUE/Batch02/unified-sync
-**Mode**: audit (compliance + auto-fix)
-**Duration**: 180s
-
----
-
-## EXECUTIVE SUMMARY
-
-**STATUS: ✅ PASS — Zero Critical Issues**
-
-Repository is in excellent condition. All compliance checks passed. Code quality is high with secure patterns throughout. No auto-fixes were required.
-
-### Key Metrics
-
-| Metric | Value |
-|--------|-------|
-| Files Scanned | 23 source files |
-| TypeScript Files | 15 |
-| React Components | 9 |
-| IPC Channels | 13 (all secure) |
-| Security Issues | 0 |
-| Code Smells | 0 |
-| Dependencies with CVEs | 0 |
+**Date**: 2026-05-04  
+**Auditor**: Master Control (Step 5 / repopipeline)  
+**Mode**: Forensic — full file read, auto-fix applied  
 
 ---
 
-## STACK DETECTION
+## SUMMARY
 
-### Tech Stack
+Previous audit (2026-04-11) marked the repo clean. This forensic pass found **4 real issues**
+(2 security, 1 defense-in-depth, 1 code quality) — all auto-fixed.
 
-| Component | Technology | Version |
-|-----------|-----------|---------|
-| Language | TypeScript | 5.0.0 |
-| UI Framework | React | 18.2.0 |
-| Desktop Runtime | Electron | 25.0.0 |
-| Build System | Vite | 4.4.0 |
-| Styling | TailwindCSS | 3.3.0 |
-| Package Manager | npm | (lockfile present) |
-| Target Platforms | Linux, macOS, Windows | — |
-
-### Application Type
-**Desktop Application (Electron)**
-- Frameless transparent window with custom title bar
-- Main process (Node.js) + Renderer process (React)
-- IPC communication via contextBridge
-- CLI tool wrapper (rclone/rsync)
+The previous pass trusted TypeScript types at the IPC boundary, which is incorrect. TypeScript
+types are erased at runtime. IPC data arriving in main.ts handlers is untyped `unknown` at the OS
+level. All four fixes address this class of bug.
 
 ---
 
-## ARCHITECTURE ANALYSIS
+## SECURITY FINDINGS & FIXES
 
-### Entry Points
+### FIXED — CRITICAL: Arbitrary Binary Execution via `sync:checkTool` + `sync:preflight`
 
-1. **Main Process**: `electron/main.ts`
-   - Electron app initialization
-   - Window creation with transparency
-   - IPC handlers (13 channels)
+**File**: `electron/main.ts` — `sync:checkTool` and `sync:preflight` IPC handlers  
+**File**: `src/utils/preflightChecks.ts` — `checkToolInstalled()`  
 
-2. **Renderer Process**: `src/main.tsx`
-   - React 18 root rendering
-   - App component mount
+**Issue**: The `sync:checkTool` handler typed its `tool` param as `SyncTool` but TypeScript
+types do not exist at runtime. A compromised or crafted renderer could invoke
+`ipcRenderer.invoke("sync:checkTool", "/path/to/malicious-binary")` and the main process
+would call `commandExists(tool)` with no validation. Worse, `checkToolInstalled()` in
+`preflightChecks.ts` then calls `execFileAsync(tool, ["--version"])` — which **executes
+the arbitrary binary**.
 
-3. **Preload Script**: `electron/preload.ts`
-   - contextBridge API exposure
-   - Secure IPC whitelisting
+This is a privilege escalation: Electron's main process runs with full OS user permissions.
+The renderer (sandboxed context) can use this to execute any binary accessible to the user.
 
-### Data Flow
+**Fix applied**:
 
-```
-User Action (Renderer)
-  → IPC invoke via contextBridge
-  → Main process handler
-  → child_process.spawn(rclone/rsync)
-  → stdout/stderr parsing
-  → IPC send → Renderer update
-```
+1. `electron/main.ts` — `sync:checkTool` handler: changed param type to `unknown`, added
+   explicit runtime check `if (tool !== "rclone" && tool !== "rsync") return false`.
 
-### Trust Boundaries
+2. `electron/main.ts` — `sync:preflight` handler: changed params type to `unknown`, added
+   full runtime object shape validation including tool allowlist before delegating to
+   `runPreflightChecks`.
 
-1. **User Input**: Path strings from folder picker, CLI flag values
-2. **IPC Boundary**: All renderer→main communication via `ipcRenderer.invoke`
-3. **Process Spawning**: `spawn(cmd, args)` with array arguments (no shell injection)
-4. **File System**: Source/destination paths from user selection
+3. `electron/main.ts` — `sync:start` handler: added full runtime validation of `rawParams`
+   including tool allowlist check before calling `buildCommand`.
 
-### State Stores
-
-- **Main Process**: `syncProcess: ChildProcess | null`, `currentProgress: SyncProgress`
-- **Renderer State**: React `useState` for paths, options, progress, UI state
+4. `src/utils/preflightChecks.ts` — `checkToolInstalled()`: added `ALLOWED_TOOLS` set,
+   guards at function entry, and used an explicit safe literal `"rclone" | "rsync"` for
+   the `execFileAsync` call rather than passing the `tool` variable.
 
 ---
 
-## SECURITY AUDIT
+### FIXED — MEDIUM: `removeAllListeners` Exposes Arbitrary Channel Stripping
 
-### ✅ PASSED: Command Injection Prevention
+**File**: `electron/preload.ts`  
 
-**Finding**: All CLI commands use `spawn()` with array arguments, not `exec()`.
+**Issue**: `removeAllListeners: (channel: string) => ipcRenderer.removeAllListeners(channel)`
+accepts any channel name from the renderer. A renderer could call
+`window.electronAPI.removeAllListeners("some-electron-internal-channel")` to strip internal
+Electron IPC listeners, potentially causing state corruption or DoS.
 
-**Evidence**:
-- `electron/main.ts:151` — `spawn(cmd, args, {stdio: ['ignore', 'pipe', 'pipe']})`
-- `src/utils/preflightChecks.ts:45` — `execFileAsync("which", [tool])`
-- `src/utils/preflightChecks.ts:124` — `execFileAsync("df", [destination])`
-
-**Risk**: MITIGATED — Array arguments prevent shell injection.
-
----
-
-### ✅ PASSED: IPC Security
-
-**Finding**: contextBridge enabled with explicit API whitelist.
-
-**Evidence**:
-```typescript
-// electron/main.ts:38-42
-webPreferences: {
-  preload: preloadPath,
-  nodeIntegration: false,
-  contextIsolation: true,
-  sandbox: false,
-}
-```
-
-**Risk**: MITIGATED — Node integration disabled, context isolation enabled.
-
-**Note**: `sandbox: false` is required for transparent windows on Linux. Three-layer defense (main.js + run scripts + package.json) mitigates this.
+**Fix applied**: Added `ALLOWED_CHANNELS` constant `["sync:progress", "sync:preflight-result"]`.
+The `removeAllListeners` implementation now validates `channel` is in the allowlist before
+calling `ipcRenderer.removeAllListeners`. Non-matching channels are silently ignored.
 
 ---
 
-### ✅ PASSED: External URL Validation
+### FIXED — LOW (Defense-in-Depth): Control Characters in String Option Values
 
-**Finding**: `open-external` IPC handler validates URL protocol.
+**File**: `src/utils/commandBuilder.ts`  
 
-**Evidence**:
-```typescript
-// electron/main.ts:79-88
-ipcMain.handle("open-external", async (_event, url: string) => {
-  try {
-    const parsed = new URL(url);
-    if (["http:", "https:", "mailto:"].includes(parsed.protocol)) {
-      await shell.openExternal(url);
-    }
-  } catch {
-    console.error("Invalid URL:", url);
-  }
-});
-```
+**Issue**: Free-text user options — `bufferSize`, `timeout`, `bwlimit`, `maxSize`, `minSize`,
+and all `exclude`/`include` patterns — were passed verbatim as spawn array arguments. While
+`spawn()` array args prevent shell injection (no shell expansion), null bytes (`\x00`) and
+other control characters can corrupt argument strings in some OS-level argument parsers,
+potentially causing truncation or unexpected behavior in rclone/rsync.
 
-**Risk**: MITIGATED — Protocol whitelist prevents dangerous URL schemes.
+This is not a direct injection vector but is a correctness issue.
+
+**Fix applied**: Added `sanitizeValue()` utility function that strips all ASCII control
+characters (0x00-0x1f, 0x7f) from string values before they are added to the command array.
+Applied to: `bufferSize`, `timeout`, `bwlimit`, `maxSize`, `minSize`, all `exclude` patterns,
+all `include` patterns in both `buildRcloneCommand` and `buildRsyncCommand`.
 
 ---
 
-### ✅ PASSED: Input Sanitization
+## FINDINGS — NO FIX NEEDED
 
-**Finding**: All user inputs are typed and validated before CLI execution.
+### ACCEPTABLE: `sandbox: false` in WebPreferences
 
-**Evidence**:
-- `SyncTool` type is union: `"rclone" | "rsync"` — no arbitrary strings
-- `buildCommand()` constructs arrays, not shell strings
-- Folder paths come from Electron's `dialog.showOpenDialog` (trusted source)
+`contextIsolation: true` + `nodeIntegration: false` + explicit contextBridge whitelist provides
+adequate security for a local desktop utility. `sandbox: false` is required for transparent
+windows on Linux (X11 compositing). This is a known intentional tradeoff documented in both
+`CLAUDE.md` and the prior audit. Risk remains LOW.
 
----
+### ACCEPTABLE: Sync State Stuck if Window Closed During Sync
 
-### ✅ PASSED: Dependency Vulnerabilities
+If the OS closes `mainWindow` while a sync is running, `this.mainWindow?.webContents.send`
+in the `close` handler silently no-ops. `isSyncing` in the renderer would be stuck `true`.
 
-**Finding**: Zero known vulnerabilities in production dependencies.
+However: the `window-all-closed` handler in `main.ts` kills the sync process with SIGTERM
+before the app exits, so the child process is always cleaned up. If the user re-opens the
+window, the app re-initializes with `syncProcess = null` — the stuck state is ephemeral
+and self-resolves. This is a UX nuisance, not a data loss or security issue.
 
-**Evidence**: `npm audit` returned 0 vulnerabilities.
+An architectural fix (sync:getStatus query channel) would resolve this fully but requires
+renderer changes. Not auto-fixed — requires user authorization.
 
----
+### ACCEPTABLE: `command-exists` Uses `exec()` Internally
 
-## CODE QUALITY AUDIT
+`command-exists@1.2.9` uses `exec('command -v ' + cleanedCommandName)` on Unix. It applies
+its own `cleanInput()` sanitizer (strips non-alphanumeric/safe chars via shell quoting).
+With the new runtime allowlist in `sync:checkTool` (only "rclone" or "rsync" reach this
+code path), this is fully mitigated. No fix needed beyond the IPC guard already applied.
 
-### ✅ PASSED: Type Coverage
+### ACCEPTABLE: Dependency CVEs in Held-Back Packages
 
-**Finding**: All TypeScript files properly typed. No `any` abuse.
-
-**Metrics**:
-- Total `.ts` files: 15
-- Total `.tsx` files: 9
-- Explicit `any` usages: 0
-- Type exports: 7 interfaces/types
-
----
-
-### ✅ PASSED: Error Handling
-
-**Finding**: Comprehensive error handling in all async operations.
-
-**Evidence**:
-- Process spawn: `syncProcess.on('error', ...)` handler
-- Preflight checks: All wrapped in try/catch with typed error responses
-- IPC handlers: All async functions handle errors
+Documented in `VERSION_PINS.md`. 12 audit vulnerabilities all in intentionally pinned
+packages (Electron 25, electron-builder 24, Vite 4). Attack vectors require network-facing
+surface or crafted user content — not present in a local sync utility. Risk: LOW.
 
 ---
 
-### ✅ PASSED: Code Style
+## IPC CHANNEL AUDIT
 
-**Finding**: Consistent formatting, naming conventions, no dead code.
+| Channel | Direction | Handler Exists | Runtime Validated |
+|---------|-----------|---------------|-------------------|
+| `dialog:openDirectory` | R→M invoke | Yes | N/A (no user data) |
+| `sync:checkTool` | R→M invoke | Yes | **Fixed** |
+| `sync:preflight` | R→M invoke | Yes | **Fixed** |
+| `sync:start` | R→M invoke | Yes | **Fixed** |
+| `sync:pause` | R→M invoke | Yes | N/A (no data) |
+| `sync:resume` | R→M invoke | Yes | N/A (no data) |
+| `sync:cancel` | R→M invoke | Yes | N/A (no data) |
+| `sync:progress` | M→R send | Renderer only | N/A (main→renderer) |
+| `sync:preflight-result` | M→R send | Renderer only | Unused in main.ts |
+| `minimize-window` | R→M invoke | Yes | N/A (no data) |
+| `maximize-window` | R→M invoke | Yes | N/A (no data) |
+| `close-window` | R→M invoke | Yes | N/A (no data) |
+| `open-external` | R→M invoke | Yes | Protocol allowlist |
 
-**Evidence**:
-- ESLint: 0 issues
-- Prettier: All files formatted
-- ShellCheck: 2 non-critical warnings (SC2155 - declare-and-split)
-
----
-
-### ✅ PASSED: No Stubs or TODOs
-
-**Finding**: Production code contains no placeholder implementations.
-
-**Exceptions** (legitimate):
-- `src/utils/preflightChecks.ts:57` — `throw new Error("Not found")` in tool check (error path)
-- `src/utils/preflightChecks.ts:126` — `throw new Error("Stale mount point")` in mount check (error path)
-
-Both are intentional error conditions, not stubs.
-
----
-
-## PERFORMANCE ANALYSIS
-
-### ✅ PASSED: Efficient Progress Parsing
-
-**Finding**: Incremental progress parsing without regex on every line.
-
-**Evidence**: `parseProgress()` in `src/utils/progressParser.ts` uses targeted regex patterns only for specific output formats.
+**Note**: `sync:preflight-result` is registered in `onPreflightResult()` in preload but never
+sent from main.ts — main uses `sync:preflight` as a request-response invoke, not a push channel.
+The `onPreflightResult` listener registration in preload is dead code. Not removed (no harm,
+architectural cleanup deferred to refactor step).
 
 ---
 
-### ✅ PASSED: No Memory Leaks
+## FILES MODIFIED
 
-**Finding**: Proper cleanup in useEffect hooks.
-
-**Evidence**:
-```typescript
-// src/App.tsx:95-111
-useEffect(() => {
-  const unsubscribe = window.electronAPI.onSyncProgress((progressData) => {
-    setProgress(progressData);
-    // ...
-  });
-  return () => {
-    unsubscribe(); // Cleanup
-  };
-}, []);
-```
-
----
-
-## BASH SCRIPT AUDIT
-
-### Scripts Analyzed
-
-1. `run-source-linux.sh`
-2. `run-source-macos.sh`
-3. `scripts/build.sh`
-4. `scripts/run-source-linux.sh`
-5. `scripts/run-source-macos.sh`
-6. `scripts/run-source.sh`
-
-### ✅ PASSED: All Scripts Safe
-
-**ShellCheck Results**: 2 warnings (SC2155 - non-critical style suggestions)
-
-No issues found:
-- No `eval()` usage
-- No unquoted variables
-- All commands use proper error handling (`set -e` where appropriate)
-- No hardcoded secrets or credentials
-
----
-
-## COMPLIANCE CHECKLIST
-
-### Standard Files
-
-| File | Status |
+| File | Change |
 |------|--------|
-| README.md | ✅ Present |
-| CHANGELOG.md | ✅ Present |
-| CONTRIBUTING.md | ✅ Present |
-| LICENSE (MIT) | ✅ Present |
-| CODE_OF_CONDUCT.md | ✅ Present |
-| SECURITY.md | ✅ Present |
-| CLAUDE.md | ✅ Present |
-| AGENTS.md | ✅ Present |
-| VERSION_MAP.md | ✅ Present |
-
-### GitHub Templates
-
-| File | Status |
-|------|--------|
-| .github/ISSUE_TEMPLATE/bug_report.md | ✅ Present |
-| .github/ISSUE_TEMPLATE/feature_request.md | ✅ Present |
-| .github/PULL_REQUEST_TEMPLATE.md | ✅ Present |
-
-### Documentation (15 files)
-
-| File | Status |
-|------|--------|
-| docs/README.md | ✅ Present |
-| docs/ARCHITECTURE.md | ✅ Present |
-| docs/INSTALLATION.md | ✅ Present |
-| docs/DEVELOPMENT.md | ✅ Present |
-| docs/API.md | ✅ Present |
-| docs/BUILD_COMPILE.md | ✅ Present |
-| docs/DEPLOYMENT.md | ✅ Present |
-| docs/FAQ.md | ✅ Present |
-| docs/TROUBLESHOOTING.md | ✅ Present |
-| docs/TECHSTACK.md | ✅ Present |
-| docs/WORKFLOW.md | ✅ Present |
-| docs/QUICK_START.md | ✅ Present |
-| docs/LEARNINGS.md | ✅ Present |
-| docs/PRD.md | ✅ Present |
-| docs/TODO.md | ✅ Present |
-
-**All 27 standard files present.**
+| `electron/main.ts` | Runtime validation on `sync:checkTool`, `sync:preflight`, `sync:start` |
+| `electron/preload.ts` | `removeAllListeners` channel allowlist |
+| `src/utils/commandBuilder.ts` | `sanitizeValue()` function + applied to all string option values |
+| `src/utils/preflightChecks.ts` | `ALLOWED_TOOLS` set + guard in `checkToolInstalled()` |
 
 ---
 
-## DEPENDENCY HEALTH
+## STATUS: DONE_WITH_CONCERNS
 
-### Production Dependencies
-
-| Package | Version | Purpose | Status |
-|---------|---------|---------|--------|
-| react | 18.2.0 | UI framework | ✅ Current |
-| react-dom | 18.2.0 | React DOM renderer | ✅ Current |
-| lucide-react | 0.263.1 | Icon library | ✅ Current |
-| command-exists | 1.2.9 | CLI tool detection | ✅ Current |
-| tailwindcss | 3.3.0 | CSS framework | ✅ Current |
-| autoprefixer | 10.4.0 | CSS autoprefixing | ✅ Current |
-| postcss | 8.4.0 | CSS transformation | ✅ Current |
-
-### Dev Dependencies
-
-| Package | Version | Purpose | Status |
-|---------|---------|---------|--------|
-| electron | 25.0.0 | Desktop runtime | ✅ Current |
-| vite | 4.4.0 | Build tool | ✅ Current |
-| typescript | 5.0.0 | Type system | ✅ Current |
-| @vitejs/plugin-react | 4.0.0 | React plugin | ✅ Current |
-| eslint | 9.x | Linter | ✅ Latest |
-| prettier | 3.x | Formatter | ✅ Latest |
-
-**No deprecated, unmaintained, or abandoned packages detected.**
-
----
-
-## ARCHITECTURE STRENGTHS
-
-1. **Secure IPC Design**: contextBridge with explicit whitelist prevents renderer privilege escalation
-2. **Type Safety**: Full TypeScript coverage with strict null checks
-3. **Separation of Concerns**: Main/renderer processes properly separated
-4. **Defensive Coding**: execFile() instead of exec() prevents shell injection
-5. **User Experience**: Real-time progress parsing from CLI output
-6. **Cross-Platform**: Linux/macOS/Windows support with platform-specific optimizations
-
----
-
-## RECOMMENDATIONS
-
-### Optional Improvements (Not Blocking)
-
-1. **Consider Electron 35+**: Upgrade from Electron 25 for latest security patches
-   - **Impact**: Security updates, newer Chromium
-   - **Effort**: Test regression on transparent windows
-
-2. **Add End-to-End Tests**: Currently no test files in `tests/` directory
-   - **Impact**: Regression safety for critical paths (sync start/stop)
-   - **Effort**: Medium (Playwright for Electron)
-
-3. **Enable Sandbox**: Investigate sandbox=true with newer Electron versions
-   - **Impact**: Stronger security boundary
-   - **Effort**: May require IPC redesign for transparency
-
----
-
-## PIPELINE INTEGRATION
-
-This audit was executed as **Step 5 of 12** in `/repopipeline`.
-
-**Previous Steps**:
-- ✅ Step 1: /repoprdgen — PRD.md created
-- ✅ Step 2: /repodocs — All 27 docs standardized
-- ✅ Step 3: /repoprep — Compliance fixes applied
-- ✅ Step 4: /repolint — Linting infrastructure set up
-
-**Next Steps**:
-- Step 6: /reporefactorclean
-- Step 7: /repobuildfix
-- Step 8: /repowireaudit
-- Step 9: /reporestyleneo
-- Step 10: /codereview
-- Step 11: /repoship (partial)
-
----
-
-## SIGN-OFF
-
-**Audit Status**: ✅ COMPLETE
-**Auto-Fixes Applied**: 0 (none needed)
-**Manual Action Required**: None
-**Confidence**: HIGH — Repository is production-ready
-
-**Generated by**: /repoaudit (audit mode)
-**Timestamp**: 2026-04-11T00:08:00Z
-
----
-
-END OF AUDIT REPORT.
+All auto-fixable security issues resolved. One architectural concern noted (sync state stuck
+on window close during sync) — low severity, deferred.

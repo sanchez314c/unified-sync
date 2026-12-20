@@ -381,7 +381,8 @@ build_target() {
 
 # Generate build report
 generate_build_report() {
-    local report_file="$PROJECT_ROOT/dist/build-report-$(date +%Y%m%d_%H%M%S).md"
+    local report_file
+    report_file="$PROJECT_ROOT/dist/build-report-$(date +%Y%m%d_%H%M%S).md"
     
     echo -e "${CYAN}📊 Generating build report...${NC}"
     
@@ -400,7 +401,8 @@ EOF
     # List build artifacts
     if [[ -d "$PROJECT_ROOT/dist" ]]; then
         find "$PROJECT_ROOT/dist" -type f \( -name "*.exe" -o -name "*.dmg" -o -name "*.AppImage" -o -name "*.deb" -o -name "*.rpm" -o -name "*.zip" \) | while read -r file; do
-            local size=$(du -h "$file" | cut -f1)
+            local size
+            size=$(du -h "$file" | cut -f1)
             echo "- $(basename "$file") ($size)" >> "$report_file"
         done
     fi

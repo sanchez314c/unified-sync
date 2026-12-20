@@ -76,10 +76,8 @@ export interface ElectronAPI {
   pauseSync: () => Promise<void>;
   resumeSync: () => Promise<void>;
   onSyncProgress: (callback: (progress: SyncProgress) => void) => () => void;
-  onPreflightResult: (callback: (checks: PreflightCheck[]) => void) => () => void;
   checkToolInstalled: (tool: SyncTool) => Promise<boolean>;
   runPreflightChecks: (source: string, dest: string, tool: SyncTool) => Promise<PreflightCheck[]>;
-  removeAllListeners: (channel: string) => void;
   // Window controls
   minimizeWindow: () => Promise<void>;
   maximizeWindow: () => Promise<void>;

@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain, dialog, Menu, shell } from "electron";
 import path from "path";
 import { spawn, ChildProcess } from "child_process";
 import commandExists from "command-exists";
-import { SyncParams, SyncProgress, SyncTool, PreflightCheck } from "../src/types";
+import { SyncParams, SyncProgress, SyncTool } from "../src/types";
 import { buildCommand } from "../src/utils/commandBuilder";
 import { parseProgress, getInitialProgress } from "../src/utils/progressParser";
 import { runPreflightChecks } from "../src/utils/preflightChecks";
@@ -99,7 +99,13 @@ class UnifiedSync {
     });
 
     // Check if tool is installed
-    ipcMain.handle("sync:checkTool", async (_, tool: SyncTool) => {
+    ipcMain.handle("sync:checkTool", async (_, tool: unknown) => {
+      // Runtime guard: TypeScript types are not enforced at the IPC boundary.
+      // Only allow the two known sync tools to prevent arbitrary binary probing.
+      if (tool !== "rclone" && tool !== "rsync") {
+        console.warn("sync:checkTool rejected unknown tool:", tool);
+        return false;
+      }
       try {
         await commandExists(tool);
         return true;
@@ -113,25 +119,52 @@ class UnifiedSync {
       "sync:preflight",
       async (
         _,
-        {
-          source,
-          destination,
-          tool,
-        }: {
+        params: unknown,
+      ) => {
+        // Runtime validation of IPC params — TypeScript types are not enforced at IPC boundary
+        if (
+          typeof params !== "object" ||
+          params === null ||
+          typeof (params as Record<string, unknown>).source !== "string" ||
+          typeof (params as Record<string, unknown>).destination !== "string" ||
+          ((params as Record<string, unknown>).tool !== "rclone" &&
+            (params as Record<string, unknown>).tool !== "rsync")
+        ) {
+          console.warn("sync:preflight rejected invalid params:", params);
+          return [];
+        }
+        const { source, destination, tool } = params as {
           source: string;
           destination: string;
           tool: SyncTool;
-        },
-      ) => {
+        };
         return runPreflightChecks(source, destination, tool);
       },
     );
 
     // Start sync operation
-    ipcMain.handle("sync:start", async (_, params: SyncParams) => {
+    ipcMain.handle("sync:start", async (_, rawParams: unknown) => {
       // Guard: prevent starting while a sync process is still running
       if (this.syncProcess) {
         console.log("Sync already in progress, ignoring start request");
+        return;
+      }
+
+      // Runtime validation — IPC boundary strips TypeScript guarantees
+      if (
+        typeof rawParams !== "object" ||
+        rawParams === null ||
+        typeof (rawParams as Record<string, unknown>).source !== "string" ||
+        typeof (rawParams as Record<string, unknown>).destination !== "string" ||
+        typeof (rawParams as Record<string, unknown>).options !== "object"
+      ) {
+        console.warn("sync:start rejected invalid params");
+        return;
+      }
+      const params = rawParams as SyncParams;
+      // Validate tool is one of the two allowed values
+      if (params.options.tool !== "rclone" && params.options.tool !== "rsync") {
+        console.warn("sync:start rejected unknown tool:", params.options.tool);
         return;
       }
 

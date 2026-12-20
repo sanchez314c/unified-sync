@@ -44,6 +44,16 @@
   --status-offline: #52525b;
   --status-online: #10b981;
 
+  /* -- Status State Backgrounds (for alert banners) -- */
+  --status-success-bg: rgba(16, 185, 129, 0.08);
+  --status-success-border: rgba(16, 185, 129, 0.2);
+  --status-error-bg: rgba(239, 68, 68, 0.08);
+  --status-error-border: rgba(239, 68, 68, 0.2);
+  --status-warning-bg: rgba(245, 158, 11, 0.08);
+  --status-warning-border: rgba(245, 158, 11, 0.2);
+  --status-error-bg-strong: rgba(239, 68, 68, 0.12);
+  --status-error-border-strong: rgba(239, 68, 68, 0.25);
+
   /* -- Borders -- */
   --border-subtle: #1e1e24;
   --border-light: #2a2a30;
@@ -88,6 +98,16 @@
   --glass-border: rgba(255, 255, 255, 0.05);
   --glass-highlight: rgba(255, 255, 255, 0.06);
   --glass-highlight-strong: rgba(255, 255, 255, 0.1);
+  --glass-dot: rgba(255, 255, 255, 0.08);
+
+  /* -- Hero Card Ambient Mesh Colors -- */
+  --hero-glow-teal: rgba(20, 184, 166, 0.08);
+  --hero-glow-purple: rgba(139, 92, 246, 0.06);
+  --hero-glow-blue: rgba(6, 182, 212, 0.04);
+
+  /* -- Scrollbar Colors -- */
+  --scrollbar-thumb: #2a2a32;
+  --scrollbar-thumb-hover: #3a3a44;
 
   /* -- Border Radius -- */
   --radius-xs: 4px;
@@ -145,7 +165,7 @@ body {
   box-sizing: border-box;
   overflow: hidden;
   font-family:
-    "Inter",
+    system-ui,
     -apple-system,
     BlinkMacSystemFont,
     "SF Pro Display",
@@ -299,6 +319,12 @@ webview {
   color: var(--text-primary);
 }
 
+.title-bar-action:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
 .title-bar-action#about-btn:hover {
   color: var(--accent-teal);
 }
@@ -313,7 +339,7 @@ webview {
 .window-ctrl-btn {
   width: 28px;
   height: 28px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--glass-highlight);
   border: none;
   border-radius: 50%;
   display: flex;
@@ -322,18 +348,23 @@ webview {
   cursor: pointer;
   color: var(--text-muted);
   font-size: 13px;
-  transition: all 150ms ease;
+  transition: all var(--transition-fast);
   -webkit-app-region: no-drag;
 }
 
 .window-ctrl-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--glass-highlight-strong);
   color: var(--text-primary);
+}
+
+.window-ctrl-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 .window-ctrl-btn.window-close-btn:hover {
   background: var(--error);
-  color: #ffffff;
+  color: var(--text-heading);
 }
 
 /* ======================================================================
@@ -384,10 +415,10 @@ webview {
 /* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(42, 42, 50, 0) transparent;
+  scrollbar-color: transparent transparent;
 }
 *:hover {
-  scrollbar-color: #2a2a32 transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 /* WebKit (Chromium/Electron) */
@@ -399,14 +430,14 @@ webview {
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(42, 42, 50, 0);
+  background: transparent;
   border-radius: 3px;
 }
 *:hover::-webkit-scrollbar-thumb {
-  background: #2a2a32;
+  background: var(--scrollbar-thumb);
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: #3a3a44;
+  background: var(--scrollbar-thumb-hover);
 }
 *::-webkit-scrollbar-corner {
   background: transparent;
@@ -462,17 +493,17 @@ webview {
   background:
     radial-gradient(
       ellipse at 80% 80%,
-      rgba(20, 184, 166, 0.08) 0%,
+      var(--hero-glow-teal) 0%,
       transparent 50%
     ),
     radial-gradient(
       ellipse at 20% 20%,
-      rgba(139, 92, 246, 0.06) 0%,
+      var(--hero-glow-purple) 0%,
       transparent 50%
     ),
     radial-gradient(
       ellipse at 50% 50%,
-      rgba(6, 182, 212, 0.04) 0%,
+      var(--hero-glow-blue) 0%,
       transparent 60%
     ),
     var(--gradient-card);
@@ -509,7 +540,7 @@ webview {
   inset: 0;
   background-image: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.08) 1px,
+    var(--glass-dot) 1px,
     transparent 1px
   );
   background-size: 24px 24px;
@@ -677,6 +708,10 @@ input[type="checkbox"]:checked::after {
 input[type="checkbox"]:hover:not(:disabled) {
   border-color: var(--accent-teal);
 }
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
 input[type="checkbox"]:disabled {
   opacity: 0.4;
   cursor: not-allowed;
@@ -751,6 +786,10 @@ input[type="checkbox"]:disabled {
   transform: translateY(-2px);
   box-shadow: var(--shadow-glow-strong);
 }
+.btn-primary:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
 .btn-primary:disabled {
   background: var(--bg-tertiary);
   color: var(--text-dim);
@@ -795,6 +834,10 @@ input[type="checkbox"]:disabled {
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
 }
+.btn-glass:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
 
 /* Action button styles */
 .action-buttons {
@@ -820,19 +863,41 @@ input[type="checkbox"]:disabled {
 }
 
 .action-btn-warning {
-  background: rgba(245, 158, 11, 0.15);
+  background: color-mix(in srgb, var(--warning) 15%, transparent);
   color: var(--warning);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
   cursor: pointer;
   box-shadow: var(--shadow-sm);
 }
 
+.action-btn-warning:hover {
+  background: color-mix(in srgb, var(--warning) 25%, transparent);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.action-btn-warning:focus-visible {
+  outline: 2px solid var(--warning);
+  outline-offset: 2px;
+}
+
 .action-btn-danger {
-  background: rgba(239, 68, 68, 0.15);
+  background: color-mix(in srgb, var(--error) 15%, transparent);
   color: var(--error);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border: 1px solid color-mix(in srgb, var(--error) 30%, transparent);
   cursor: pointer;
   box-shadow: var(--shadow-sm);
+}
+
+.action-btn-danger:hover {
+  background: color-mix(in srgb, var(--error) 25%, transparent);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.action-btn-danger:focus-visible {
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
 }
 
 /* ======================================================================
@@ -878,7 +943,7 @@ input[type="checkbox"]:disabled {
 }
 
 .status-indicator.offline {
-  background: #52525b;
+  background: var(--status-offline);
   box-shadow: none;
 }
 
@@ -888,7 +953,7 @@ input[type="checkbox"]:disabled {
 .about-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 11, 14, 0.94);
+  background: var(--bg-modal);
   backdrop-filter: blur(10px);
   z-index: 999;
   display: none;
@@ -909,20 +974,16 @@ input[type="checkbox"]:disabled {
 }
 
 .about-modal {
-  background: linear-gradient(145deg, #141518, #18191c);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 14px;
+  background: var(--gradient-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
   padding: 32px 40px;
   min-width: 360px;
   max-width: 440px;
   text-align: center;
   position: relative;
   overflow: hidden;
-  box-shadow:
-    0 4px 8px rgba(0, 0, 0, 0.15),
-    0 8px 16px rgba(0, 0, 0, 0.15),
-    0 16px 32px rgba(0, 0, 0, 0.2),
-    0 32px 64px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-xl);
 }
 .about-modal::before {
   content: "";
@@ -934,7 +995,7 @@ input[type="checkbox"]:disabled {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.1),
+    var(--glass-highlight-strong),
     transparent
   );
   pointer-events: none;
@@ -946,20 +1007,24 @@ input[type="checkbox"]:disabled {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--glass-highlight);
   border: none;
-  color: #5c5c6a;
+  color: var(--text-muted);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 14px;
-  transition: all 150ms ease;
+  transition: all var(--transition-fast);
   z-index: 1;
 }
 .about-close-btn:hover {
-  background: #ef4444;
-  color: #fff;
+  background: var(--error);
+  color: var(--text-heading);
+}
+.about-close-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 .about-app-icon {
   width: 64px;
@@ -971,44 +1036,48 @@ input[type="checkbox"]:disabled {
 .about-app-name {
   font-size: 22px;
   font-weight: 700;
-  color: #f4f4f7;
+  color: var(--text-heading);
   margin: 0 0 4px;
 }
 .about-version {
   font-size: 14px;
-  color: #14b8a6;
+  color: var(--accent-teal);
   font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
   margin-bottom: 12px;
 }
 .about-desc {
   font-size: 14px;
-  color: #9a9aa6;
+  color: var(--text-secondary);
   margin-bottom: 12px;
 }
 .about-license {
   font-size: 13px;
-  color: #5c5c6a;
+  color: var(--text-muted);
   margin-bottom: 16px;
 }
 .about-github-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, #14b8a6, #0d9488);
-  color: #0a0b0e;
+  background: var(--gradient-button);
+  color: var(--text-inverse);
   padding: 10px 24px;
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   font-weight: 600;
   font-size: 14px;
   text-decoration: none;
   margin-bottom: 12px;
-  box-shadow: 0 0 16px rgba(20, 184, 166, 0.25);
-  transition: all 150ms ease;
+  box-shadow: var(--shadow-glow);
+  transition: all var(--transition-fast);
   cursor: pointer;
 }
 .about-github-badge:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 24px rgba(20, 184, 166, 0.35);
+  box-shadow: var(--shadow-glow-strong);
+}
+.about-github-badge:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 .about-github-badge svg {
   width: 16px;
@@ -1016,7 +1085,7 @@ input[type="checkbox"]:disabled {
 }
 .about-email {
   font-size: 12px;
-  color: #5c5c6a;
+  color: var(--text-muted);
 }
 
 /* ======================================================================
@@ -1064,6 +1133,11 @@ input[type="checkbox"]:disabled {
 .option-item:hover {
   background: var(--glass-bg-medium);
   border-color: var(--border-light);
+}
+
+.option-item:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-glow);
 }
 
 /* Input-only option items (no flex row) */

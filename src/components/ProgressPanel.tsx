@@ -15,9 +15,9 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = ({ progress, isSyncin
   const isCancelled = progress?.type === "cancelled";
 
   const getProgressBarStyle = (): React.CSSProperties => {
-    if (isComplete) return { background: "linear-gradient(135deg, var(--success), #14b8a6)" };
-    if (isError) return { background: "linear-gradient(135deg, var(--error), #dc2626)" };
-    if (isCancelled) return { background: "linear-gradient(135deg, var(--warning), #d97706)" };
+    if (isComplete) return { background: "linear-gradient(135deg, var(--success), var(--accent-teal))" };
+    if (isError) return { background: "linear-gradient(135deg, var(--error), var(--accent-teal-hover))" };
+    if (isCancelled) return { background: "linear-gradient(135deg, var(--warning), var(--accent-teal-hover))" };
     return { background: "var(--gradient-primary)" };
   };
 
@@ -66,7 +66,7 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = ({ progress, isSyncin
                 {isSyncing && !isPaused && (
                   <div
                     className="absolute inset-0 animate-pulse"
-                    style={{ background: "rgba(255, 255, 255, 0.15)" }}
+                    style={{ background: "var(--glass-highlight-strong)" }}
                   ></div>
                 )}
               </div>
@@ -78,8 +78,8 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = ({ progress, isSyncin
             <div
               className="flex items-center gap-2 p-3"
               style={{
-                background: "rgba(16, 185, 129, 0.08)",
-                border: "1px solid rgba(16, 185, 129, 0.2)",
+                background: "var(--status-success-bg)",
+                border: "1px solid var(--status-success-border)",
                 borderRadius: "var(--radius-sm)",
               }}
             >
@@ -94,8 +94,8 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = ({ progress, isSyncin
             <div
               className="flex items-center gap-2 p-3"
               style={{
-                background: "rgba(239, 68, 68, 0.08)",
-                border: "1px solid rgba(239, 68, 68, 0.2)",
+                background: "var(--status-error-bg)",
+                border: "1px solid var(--status-error-border)",
                 borderRadius: "var(--radius-sm)",
               }}
             >
@@ -110,8 +110,8 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = ({ progress, isSyncin
             <div
               className="flex items-center gap-2 p-3"
               style={{
-                background: "rgba(245, 158, 11, 0.08)",
-                border: "1px solid rgba(245, 158, 11, 0.2)",
+                background: "var(--status-warning-bg)",
+                border: "1px solid var(--status-warning-border)",
                 borderRadius: "var(--radius-sm)",
               }}
             >
@@ -200,8 +200,8 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = ({ progress, isSyncin
             <div
               className="flex items-center gap-2 p-3"
               style={{
-                background: "rgba(239, 68, 68, 0.08)",
-                border: "1px solid rgba(239, 68, 68, 0.2)",
+                background: "var(--status-error-bg)",
+                border: "1px solid var(--status-error-border)",
                 borderRadius: "var(--radius-sm)",
               }}
             >

@@ -23,18 +23,18 @@ export const PreflightPanel: React.FC<PreflightPanelProps> = ({ checks, loading 
     switch (status) {
       case "passed":
         return {
-          background: "rgba(16, 185, 129, 0.08)",
-          border: "1px solid rgba(16, 185, 129, 0.2)",
+          background: "var(--status-success-bg)",
+          border: "1px solid var(--status-success-border)",
         };
       case "failed":
         return {
-          background: "rgba(239, 68, 68, 0.08)",
-          border: "1px solid rgba(239, 68, 68, 0.2)",
+          background: "var(--status-error-bg)",
+          border: "1px solid var(--status-error-border)",
         };
       case "warning":
         return {
-          background: "rgba(245, 158, 11, 0.08)",
-          border: "1px solid rgba(245, 158, 11, 0.2)",
+          background: "var(--status-warning-bg)",
+          border: "1px solid var(--status-warning-border)",
         };
     }
   };
@@ -98,8 +98,8 @@ export const PreflightPanel: React.FC<PreflightPanelProps> = ({ checks, loading 
         <div
           className="mt-4 p-3"
           style={{
-            background: "rgba(239, 68, 68, 0.12)",
-            border: "1px solid rgba(239, 68, 68, 0.25)",
+            background: "var(--status-error-bg-strong)",
+            border: "1px solid var(--status-error-border-strong)",
             borderRadius: "var(--radius-sm)",
           }}
         >
